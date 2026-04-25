@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Wallet Pro UI</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #1f1c2c, #928dab);
+            color: white;
+        }
+
+        .sidebar {
+            height: 100vh;
+            background: rgba(0,0,0,0.3);
+            padding: 20px;
+        }
+
+        .sidebar h3 {
+            margin-bottom: 30px;
+        }
+
+        .sidebar button {
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            color: white;
+        }
+
+        input {
+            background: rgba(255,255,255,0.2) !important;
+            border: none !important;
+            color: white !important;
+        }
+
+        input::placeholder {
+            color: #ccc;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container-fluid">
+    <div class="row">
+
+        <!-- Sidebar -->
+        <div class="col-md-2 sidebar">
+            <h3>💰 Wallet</h3>
+            <button class="btn btn-light" onclick="showSection('dashboard')">Dashboard</button>
+            <button class="btn btn-light" onclick="showSection('create')">Create User</button>
+            <button class="btn btn-light" onclick="showSection('add')">Add Money</button>
+            <button class="btn btn-light" onclick="showSection('transfer')">Transfer</button>
+            <button class="btn btn-light" onclick="showSection('txn')">Transactions</button>
+        </div>
+
+        <!-- Content -->
+        <div class="col-md-10 p-4">
+
+            <!-- Dashboard -->
+            <div id="dashboard">
+                <h2>Dashboard</h2>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="card p-3 text-center">
+                            <h4>Total Users</h4>
+                            <h2 id="userCount">--</h2>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card p-3 text-center">
+                            <h4>Last Action</h4>
+                            <h5 id="lastAction">None</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Create User -->
+            <div id="create" class="d-none">
+                <h2>Create User</h2>
+                <input id="name" class="form-control mb-2" placeholder="Name">
+                <input id="email" class="form-control mb-2" placeholder="Email">
+                <input id="balance" class="form-control mb-2" placeholder="Balance">
+                <button class="btn btn-success" onclick="createUser()">Create</button>
+            </div>
+
+            <!-- Add Money -->
+            <div id="add" class="d-none">
+                <h2>Add Money</h2>
+                <input id="addUserId" class="form-control mb-2" placeholder="User ID">
+                <input id="addAmount" class="form-control mb-2" placeholder="Amount">
+                <button class="btn btn-info" onclick="addMoney()">Add</button>
+            </div>
+
+            <!-- Transfer -->
+            <div id="transfer" class="d-none">
+                <h2>Transfer Money</h2>
+                <input id="fromId" class="form-control mb-2" placeholder="From ID">
+                <input id="toId" class="form-control mb-2" placeholder="To ID">
+                <input id="amount" class="form-control mb-2" placeholder="Amount">
+                <button class="btn btn-danger" onclick="transfer()">Transfer</button>
+            </div>
+
+            <!-- Transactions -->
+            <div id="txn" class="d-none">
+                <h2>Transactions</h2>
+                <input id="txnUserId" class="form-control mb-2" placeholder="User ID">
+                <button class="btn btn-warning mb-3" onclick="getTransactions()">Show</button>
+
+                <table class="table table-dark">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>From</th>
+                        <th>To</th>
+                        <th>Amount</th>
+                        <th>Type</th>
+                    </tr>
+                    </thead>
+                    <tbody id="txnTable"></tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+
+    function showSection(id) {
+        document.querySelectorAll('#dashboard, #create, #add, #transfer, #txn')
+            .forEach(div => div.classList.add('d-none'));
+
+        document.getElementById(id).classList.remove('d-none');
+    }
+
+    function createUser() {
+        fetch('/api/register', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                name: name.value,
+                email: email.value,
+                balance: balance.value
+            })
+        }).then(res => res.json()).then(data => {
+            alert("User Created ID: " + data.id);
+            userCount.innerText = data.id;
+            lastAction.innerText = "User Created";
+        });
+    }
+
+    function addMoney() {
+        fetch(`/api/add-money/${addUserId.value}?amount=${addAmount.value}`, {
+            method: 'PUT'
+        }).then(res => res.json()).then(data => {
+            alert("Balance Updated");
+            lastAction.innerText = "Money Added";
+        });
+    }
+
+    function transfer() {
+        fetch(`/api/transfer?fromUserId=${fromId.value}&toUserId=${toId.value}&amount=${amount.value}`, {
+            method: 'PUT'
+        }).then(res => res.text()).then(msg => {
+            alert(msg);
+            lastAction.innerText = "Transfer Done";
+        });
+    }
+
+    function getTransactions() {
+        fetch(`/api/transactions/${txnUserId.value}`)
+            .then(res => res.json())
+            .then(data => {
+                let rows = "";
+                data.forEach(t => {
+                    rows += `<tr>
+                        <td>${t.id}</td>
+                        <td>${t.fromUserId || '-'}</td>
+                        <td>${t.toUserId || '-'}</td>
+                        <td>${t.amount}</td>
+                        <td>${t.type}</td>
+                    </tr>`;
+                });
+                txnTable.innerHTML = rows;
+            });
+    }
+
+</script>
+
+</body>
+</html>
