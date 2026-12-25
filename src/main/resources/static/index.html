@@ -1,121 +1,791 @@
 <!DOCTYPE html>
-<html>
-<head>
-    <title>Wallet Pro UI</title>
+<html lang="en">
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Wallet Pro AI</title>
+
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+            rel="stylesheet">
 
     <style>
-        body {
-            background: linear-gradient(135deg, #1f1c2c, #928dab);
-            color: white;
+
+        * {
+            box-sizing: border-box;
         }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", sans-serif;
+            background: #0b1020;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* ================= SIDEBAR ================= */
 
         .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
             height: 100vh;
-            background: rgba(0,0,0,0.3);
-            padding: 20px;
+            padding: 25px 18px;
+
+            background: linear-gradient(
+                180deg,
+                #11172b,
+                #0b1020
+            );
+
+            border-right: 1px solid rgba(255,255,255,0.08);
+
+            z-index: 1000;
         }
 
-        .sidebar h3 {
-            margin-bottom: 30px;
+        .logo {
+            font-size: 25px;
+            font-weight: 700;
+            margin-bottom: 35px;
         }
 
-        .sidebar button {
+        .logo span {
+            color: #ffb703;
+        }
+
+        .nav-btn {
             width: 100%;
+            padding: 13px;
             margin-bottom: 10px;
+
+            border: none;
+            border-radius: 12px;
+
+            background: transparent;
+            color: #cbd5e1;
+
+            text-align: left;
+            font-size: 15px;
+
+            transition: 0.25s;
         }
 
-        .card {
-            background: rgba(255,255,255,0.1);
-            border-radius: 15px;
-            backdrop-filter: blur(10px);
+        .nav-btn:hover {
+            background: rgba(255,255,255,0.08);
+            color: white;
+            transform: translateX(3px);
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(
+                90deg,
+                #ffb703,
+                #fb8500
+            );
+
+            color: #111;
+            font-weight: 600;
+        }
+
+        .theme-btn {
+            position: absolute;
+            bottom: 25px;
+            left: 18px;
+            width: calc(100% - 36px);
+        }
+
+        /* ================= MAIN ================= */
+
+        .main {
+            margin-left: 250px;
+            min-height: 100vh;
+            padding: 30px;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        /* ================= DASHBOARD ================= */
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .welcome h1 {
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .welcome p {
+            color: #94a3b8;
+        }
+
+        .stat-card {
+            padding: 25px;
+            border-radius: 18px;
+
+            background: linear-gradient(
+                135deg,
+                rgba(255,255,255,0.08),
+                rgba(255,255,255,0.03)
+            );
+
+            border: 1px solid rgba(255,255,255,0.08);
+
+            backdrop-filter: blur(15px);
+        }
+
+        .stat-title {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-top: 8px;
+        }
+
+        /* ================= AI ASSISTANT ================= */
+
+        .ai-wrapper {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .ai-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            margin-bottom: 20px;
+        }
+
+        .ai-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .ai-avatar {
+            width: 55px;
+            height: 55px;
+
+            border-radius: 16px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 28px;
+
+            background: linear-gradient(
+                135deg,
+                #ffb703,
+                #fb8500
+            );
+
+            box-shadow: 0 10px 30px rgba(251,133,0,0.3);
+        }
+
+        .ai-title h2 {
+            margin: 0;
+            font-size: 27px;
+        }
+
+        .online {
+            font-size: 12px;
+            color: #4ade80;
+        }
+
+        .online::before {
+            content: "";
+            display: inline-block;
+
+            width: 8px;
+            height: 8px;
+
+            background: #4ade80;
+            border-radius: 50%;
+
+            margin-right: 6px;
+        }
+
+        /* ================= BALANCE CARD ================= */
+
+        .balance-card {
+            padding: 20px;
+
+            border-radius: 18px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(255,183,3,0.18),
+                    rgba(251,133,0,0.05)
+                );
+
+            border: 1px solid rgba(255,183,3,0.25);
+
+            margin-bottom: 18px;
+        }
+
+        .balance-label {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .balance-value {
+            font-size: 30px;
+            font-weight: 700;
+            margin-top: 5px;
+        }
+
+        .user-input-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .user-input-row input {
+            flex: 1;
+        }
+
+        /* ================= CHAT ================= */
+
+        .chat-box {
+            height: 470px;
+
+            overflow-y: auto;
+
+            padding: 25px;
+
+            border-radius: 20px;
+
+            background: rgba(255,255,255,0.035);
+
+            border: 1px solid rgba(255,255,255,0.07);
+
+            scrollbar-width: thin;
+        }
+
+        .message {
+            display: flex;
+            margin-bottom: 18px;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .bubble {
+            max-width: 75%;
+
+            padding: 13px 17px;
+
+            border-radius: 17px;
+
+            line-height: 1.5;
+
+            font-size: 14px;
+        }
+
+        .message.ai .bubble {
+            background: #182033;
+            color: #e2e8f0;
+
+            border-bottom-left-radius: 5px;
+        }
+
+        .message.user .bubble {
+            background: linear-gradient(
+                135deg,
+                #ffb703,
+                #fb8500
+            );
+
+            color: #111;
+
+            border-bottom-right-radius: 5px;
+        }
+
+        .message-icon {
+            margin-right: 9px;
+            font-size: 20px;
+        }
+
+        /* ================= QUICK ACTIONS ================= */
+
+        .quick-title {
+            color: #94a3b8;
+            font-size: 13px;
+            margin: 18px 0 10px;
+        }
+
+        .quick-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .quick-btn {
+            border: 1px solid rgba(255,255,255,0.1);
+
+            background: rgba(255,255,255,0.05);
+
+            color: #cbd5e1;
+
+            padding: 9px 13px;
+
+            border-radius: 20px;
+
+            font-size: 12px;
+
+            transition: 0.2s;
+        }
+
+        .quick-btn:hover {
+            background: rgba(255,183,3,0.15);
+            border-color: #ffb703;
             color: white;
         }
 
-        input {
-            background: rgba(255,255,255,0.2) !important;
-            border: none !important;
-            color: white !important;
+        /* ================= INPUT ================= */
+
+        .chat-input-area {
+            display: flex;
+            gap: 10px;
+
+            margin-top: 12px;
         }
 
-        input::placeholder {
-            color: #ccc;
+        .chat-input {
+            flex: 1;
+
+            padding: 14px 17px;
+
+            border-radius: 14px;
+
+            border: 1px solid rgba(255,255,255,0.1);
+
+            outline: none;
+
+            background: #141b2d;
+
+            color: white;
         }
+
+        .chat-input:focus {
+            border-color: #ffb703;
+        }
+
+        .send-btn {
+            width: 55px;
+
+            border: none;
+
+            border-radius: 14px;
+
+            background: linear-gradient(
+                135deg,
+                #ffb703,
+                #fb8500
+            );
+
+            font-size: 20px;
+
+            cursor: pointer;
+        }
+
+        .clear-btn {
+            border: none;
+
+            background: rgba(255,255,255,0.07);
+
+            color: #cbd5e1;
+
+            padding: 8px 12px;
+
+            border-radius: 10px;
+        }
+
+        /* ================= TYPING ================= */
+
+        .typing {
+            display: inline-flex;
+            gap: 4px;
+        }
+
+        .typing span {
+            width: 6px;
+            height: 6px;
+
+            background: #94a3b8;
+
+            border-radius: 50%;
+
+            animation: typing 1.2s infinite;
+        }
+
+        .typing span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+
+            30% {
+                transform: translateY(-5px);
+            }
+        }
+
+        /* ================= LIGHT MODE ================= */
+
+        body.light {
+            background: #f1f5f9;
+            color: #111827;
+        }
+
+        body.light .sidebar {
+            background: white;
+            border-right: 1px solid #e2e8f0;
+        }
+
+        body.light .nav-btn {
+            color: #475569;
+        }
+
+        body.light .nav-btn:hover {
+            background: #f1f5f9;
+            color: #111827;
+        }
+
+        body.light .stat-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+        }
+
+        body.light .chat-box {
+            background: white;
+            border: 1px solid #e2e8f0;
+        }
+
+        body.light .message.ai .bubble {
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        body.light .chat-input {
+            background: white;
+            color: #111827;
+            border-color: #cbd5e1;
+        }
+
+        body.light .quick-btn {
+            background: white;
+            color: #475569;
+            border-color: #cbd5e1;
+        }
+
+        body.light .welcome p,
+        body.light .stat-title,
+        body.light .balance-label {
+            color: #64748b;
+        }
+
+        /* ================= MOBILE ================= */
+
+        @media(max-width: 768px) {
+
+            .sidebar {
+                width: 190px;
+            }
+
+            .main {
+                margin-left: 190px;
+                padding: 18px;
+            }
+
+            .bubble {
+                max-width: 90%;
+            }
+
+            .ai-header {
+                align-items: flex-start;
+            }
+        }
+
     </style>
 </head>
 
 <body>
 
-<div class="container-fluid">
-    <div class="row">
+<!-- ================= SIDEBAR ================= -->
 
-        <!-- Sidebar -->
-        <div class="col-md-2 sidebar">
-            <h3>💰 Wallet</h3>
-            <button class="btn btn-light" onclick="showSection('dashboard')">Dashboard</button>
-            <button class="btn btn-light" onclick="showSection('create')">Create User</button>
-            <button class="btn btn-light" onclick="showSection('add')">Add Money</button>
-            <button class="btn btn-light" onclick="showSection('transfer')">Transfer</button>
-            <button class="btn btn-light" onclick="showSection('txn')">Transactions</button>
+<div class="sidebar">
+
+    <div class="logo">
+        💰 <span>Wallet</span>
+    </div>
+
+    <button class="nav-btn active"
+            onclick="showSection('dashboard', this)">
+        🏠 Dashboard
+    </button>
+
+    <button class="nav-btn"
+            onclick="showSection('create', this)">
+        👤 Create User
+    </button>
+
+    <button class="nav-btn"
+            onclick="showSection('add', this)">
+        💵 Add Money
+    </button>
+
+    <button class="nav-btn"
+            onclick="showSection('transfer', this)">
+        🔄 Transfer
+    </button>
+
+    <button class="nav-btn"
+            onclick="showSection('transactions', this)">
+        📊 Transactions
+    </button>
+
+    <button class="nav-btn"
+            onclick="showSection('assistant', this)">
+        🤖 AI Assistant
+    </button>
+
+    <button class="nav-btn theme-btn"
+            onclick="toggleTheme()"
+            id="themeButton">
+        🌙 Dark Mode
+    </button>
+
+</div>
+
+
+<!-- ================= MAIN ================= -->
+
+<div class="main">
+
+
+    <!-- ================= DASHBOARD ================= -->
+
+    <div id="dashboard" class="section active">
+
+        <div class="welcome">
+
+            <h1>Good to see you 👋</h1>
+
+            <p>
+                Manage your wallet and let AI help you make smarter financial decisions.
+            </p>
+
         </div>
 
-        <!-- Content -->
-        <div class="col-md-10 p-4">
+        <div class="row g-4">
 
-            <!-- Dashboard -->
-            <div id="dashboard">
-                <h2>Dashboard</h2>
-                <div class="row">
-                    <div class="col-md-4">
-                        <div class="card p-3 text-center">
-                            <h4>Total Users</h4>
-                            <h2 id="userCount">--</h2>
-                        </div>
+            <div class="col-md-4">
+
+                <div class="stat-card">
+
+                    <div class="stat-title">
+                        Wallet Balance
                     </div>
-                    <div class="col-md-4">
-                        <div class="card p-3 text-center">
-                            <h4>Last Action</h4>
-                            <h5 id="lastAction">None</h5>
-                        </div>
+
+                    <div class="stat-value">
+                        ₹4,900
                     </div>
+
                 </div>
+
             </div>
 
-            <!-- Create User -->
-            <div id="create" class="d-none">
-                <h2>Create User</h2>
-                <input id="name" class="form-control mb-2" placeholder="Name">
-                <input id="email" class="form-control mb-2" placeholder="Email">
-                <input id="balance" class="form-control mb-2" placeholder="Balance">
-                <button class="btn btn-success" onclick="createUser()">Create</button>
+            <div class="col-md-4">
+
+                <div class="stat-card">
+
+                    <div class="stat-title">
+                        AI Assistant
+                    </div>
+
+                    <div class="stat-value">
+                        🤖 Active
+                    </div>
+
+                </div>
+
             </div>
 
-            <!-- Add Money -->
-            <div id="add" class="d-none">
-                <h2>Add Money</h2>
-                <input id="addUserId" class="form-control mb-2" placeholder="User ID">
-                <input id="addAmount" class="form-control mb-2" placeholder="Amount">
-                <button class="btn btn-info" onclick="addMoney()">Add</button>
+            <div class="col-md-4">
+
+                <div class="stat-card">
+
+                    <div class="stat-title">
+                        Financial Health
+                    </div>
+
+                    <div class="stat-value">
+                        Good 👍
+                    </div>
+
+                </div>
+
             </div>
 
-            <!-- Transfer -->
-            <div id="transfer" class="d-none">
-                <h2>Transfer Money</h2>
-                <input id="fromId" class="form-control mb-2" placeholder="From ID">
-                <input id="toId" class="form-control mb-2" placeholder="To ID">
-                <input id="amount" class="form-control mb-2" placeholder="Amount">
-                <button class="btn btn-danger" onclick="transfer()">Transfer</button>
-            </div>
+        </div>
 
-            <!-- Transactions -->
-            <div id="txn" class="d-none">
-                <h2>Transactions</h2>
-                <input id="txnUserId" class="form-control mb-2" placeholder="User ID">
-                <button class="btn btn-warning mb-3" onclick="getTransactions()">Show</button>
+    </div>
+
+
+    <!-- ================= CREATE USER ================= -->
+
+    <div id="create" class="section">
+
+        <h2>Create User</h2>
+
+        <div class="stat-card mt-4">
+
+            <input
+                    id="name"
+                    class="form-control mb-3"
+                    placeholder="Name">
+
+            <input
+                    id="email"
+                    class="form-control mb-3"
+                    placeholder="Email">
+
+            <input
+                    id="balance"
+                    class="form-control mb-3"
+                    placeholder="Initial Balance">
+
+            <button
+                    class="btn btn-warning"
+                    onclick="createUser()">
+
+                Create User
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= ADD MONEY ================= -->
+
+    <div id="add" class="section">
+
+        <h2>Add Money</h2>
+
+        <div class="stat-card mt-4">
+
+            <input
+                    id="addUserId"
+                    class="form-control mb-3"
+                    placeholder="User ID">
+
+            <input
+                    id="addAmount"
+                    class="form-control mb-3"
+                    placeholder="Amount">
+
+            <button
+                    class="btn btn-warning"
+                    onclick="addMoney()">
+
+                Add Money
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= TRANSFER ================= -->
+
+    <div id="transfer" class="section">
+
+        <h2>Transfer Money</h2>
+
+        <div class="stat-card mt-4">
+
+            <input
+                    id="fromId"
+                    class="form-control mb-3"
+                    placeholder="From User ID">
+
+            <input
+                    id="toId"
+                    class="form-control mb-3"
+                    placeholder="To User ID">
+
+            <input
+                    id="amount"
+                    class="form-control mb-3"
+                    placeholder="Amount">
+
+            <button
+                    class="btn btn-warning"
+                    onclick="transfer()">
+
+                Transfer
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= TRANSACTIONS ================= -->
+
+    <div id="transactions" class="section">
+
+        <h2>Transactions</h2>
+
+        <div class="stat-card mt-4">
+
+            <input
+                    id="txnUserId"
+                    class="form-control mb-3"
+                    placeholder="User ID">
+
+            <button
+                    class="btn btn-warning mb-3"
+                    onclick="getTransactions()">
+
+                Show Transactions
+
+            </button>
+
+            <div class="table-responsive">
 
                 <table class="table table-dark">
+
                     <thead>
+
                     <tr>
                         <th>ID</th>
                         <th>From</th>
@@ -123,77 +793,858 @@
                         <th>Amount</th>
                         <th>Type</th>
                     </tr>
+
                     </thead>
+
                     <tbody id="txnTable"></tbody>
+
                 </table>
+
             </div>
 
         </div>
+
     </div>
+
+
+    <!-- ================= AI ASSISTANT ================= -->
+
+    <div id="assistant" class="section">
+
+        <div class="ai-wrapper">
+
+
+            <!-- AI HEADER -->
+
+            <div class="ai-header">
+
+                <div class="ai-title">
+
+                    <div class="ai-avatar">
+                        🤖
+                    </div>
+
+                    <div>
+
+                        <h2>Wallet AI</h2>
+
+                        <div class="online">
+                            AI Financial Assistant Online
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <button
+                        class="clear-btn"
+                        onclick="clearChat()">
+
+                    🧹 Clear
+
+                </button>
+
+            </div>
+
+
+            <!-- BALANCE -->
+
+            <div class="balance-card">
+
+                <div class="balance-label">
+                    Connected Wallet
+                </div>
+
+                <div class="balance-value"
+                     id="aiBalance">
+
+                    ₹4,900
+
+                </div>
+
+                <div class="user-input-row">
+
+                    <input
+                            id="aiUserId"
+                            class="chat-input"
+                            placeholder="Enter your User ID"
+                            value="18">
+
+                    <button
+                            class="send-btn"
+                            style="width:auto;padding:0 20px;"
+                            onclick="loadBalance()">
+
+                        Connect
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- CHAT -->
+
+            <div class="chat-box" id="chatBox">
+
+                <div class="message ai">
+
+                    <div class="message-icon">
+                        🤖
+                    </div>
+
+                    <div class="bubble">
+
+                        <strong>Hey! I'm Wallet AI 👋</strong>
+
+                        <br><br>
+
+                        I can analyse your wallet transactions and help you with:
+
+                        <br><br>
+
+                        • 💰 Spending analysis
+                        <br>
+                        • 📊 Transaction insights
+                        <br>
+                        • 💡 Saving suggestions
+                        <br>
+                        • 🔎 Recent spending
+                        <br>
+                        • 🧠 Financial decisions
+
+                        <br><br>
+
+                        Ask me anything about your wallet.
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- QUICK ACTIONS -->
+
+            <div class="quick-title">
+                Try asking Wallet AI
+            </div>
+
+            <div class="quick-actions">
+
+                <button
+                        class="quick-btn"
+                        onclick="quickQuestion('How much money did I spend recently?')">
+
+                    💸 Spending
+
+                </button>
+
+                <button
+                        class="quick-btn"
+                        onclick="quickQuestion('Give me some saving advice based on my transactions.')">
+
+                    💰 Saving Advice
+
+                </button>
+
+                <button
+                        class="quick-btn"
+                        onclick="quickQuestion('Show me my recent transactions.')">
+
+                    📊 Recent Transactions
+
+                </button>
+
+                <button
+                        class="quick-btn"
+                        onclick="quickQuestion('Analyse my spending pattern.')">
+
+                    🧠 Analyse Spending
+
+                </button>
+
+                <button
+                        class="quick-btn"
+                        onclick="quickQuestion('How can I manage my wallet balance better?')">
+
+                    📈 Manage Balance
+
+                </button>
+
+                <button
+                        class="quick-btn"
+                        onclick="quickQuestion('Give me a financial health summary.')">
+
+                    ❤️ Financial Health
+
+                </button>
+
+            </div>
+
+
+            <!-- CHAT INPUT -->
+
+            <div class="chat-input-area">
+
+                <input
+                        id="question"
+                        class="chat-input"
+                        placeholder="Ask Wallet AI something..."
+                        onkeydown="handleEnter(event)">
+
+                <button
+                        class="send-btn"
+                        onclick="sendQuestion()">
+
+                    ➤
+
+                </button>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
 </div>
+
 
 <script>
 
-    function showSection(id) {
-        document.querySelectorAll('#dashboard, #create, #add, #transfer, #txn')
-            .forEach(div => div.classList.add('d-none'));
+    /* =====================================================
+       SECTION NAVIGATION
+    ===================================================== */
 
-        document.getElementById(id).classList.remove('d-none');
+    function showSection(id, button) {
+
+        document
+            .querySelectorAll(".section")
+            .forEach(section => {
+                section.classList.remove("active");
+            });
+
+        document
+            .getElementById(id)
+            .classList.add("active");
+
+
+        document
+            .querySelectorAll(".nav-btn")
+            .forEach(btn => {
+                btn.classList.remove("active");
+            });
+
+
+        if (button) {
+            button.classList.add("active");
+        }
     }
+
+
+    /* =====================================================
+       THEME
+    ===================================================== */
+
+    function toggleTheme() {
+
+        document
+            .body
+            .classList
+            .toggle("light");
+
+
+        const button =
+            document.getElementById("themeButton");
+
+
+        if (document.body.classList.contains("light")) {
+
+            button.innerHTML = "☀️ Light Mode";
+
+        } else {
+
+            button.innerHTML = "🌙 Dark Mode";
+
+        }
+
+    }
+
+
+    /* =====================================================
+       CREATE USER
+    ===================================================== */
 
     function createUser() {
-        fetch('/api/register', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
+
+        fetch("/api/register", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
             body: JSON.stringify({
-                name: name.value,
-                email: email.value,
-                balance: balance.value
+
+                name: document.getElementById("name").value,
+
+                email: document.getElementById("email").value,
+
+                balance: document.getElementById("balance").value
+
             })
-        }).then(res => res.json()).then(data => {
-            alert("User Created ID: " + data.id);
-            userCount.innerText = data.id;
-            lastAction.innerText = "User Created";
+
+        })
+
+        .then(res => res.json())
+
+        .then(data => {
+
+            alert(
+                "✅ User Created!\nUser ID: "
+                + data.id
+            );
+
+        })
+
+        .catch(error => {
+
+            alert("❌ Error creating user");
+
+            console.error(error);
+
         });
+
     }
+
+
+    /* =====================================================
+       ADD MONEY
+    ===================================================== */
 
     function addMoney() {
-        fetch(`/api/add-money/${addUserId.value}?amount=${addAmount.value}`, {
-            method: 'PUT'
-        }).then(res => res.json()).then(data => {
-            alert("Balance Updated");
-            lastAction.innerText = "Money Added";
+
+        const userId =
+            document.getElementById("addUserId").value;
+
+        const amount =
+            document.getElementById("addAmount").value;
+
+
+        fetch(
+            `/api/add-money/${userId}?amount=${amount}`,
+            {
+                method: "PUT"
+            }
+        )
+
+        .then(res => res.json())
+
+        .then(data => {
+
+            alert("💰 Money Added Successfully!");
+
+        })
+
+        .catch(error => {
+
+            alert("❌ Error adding money");
+
+            console.error(error);
+
         });
+
     }
+
+
+    /* =====================================================
+       TRANSFER
+    ===================================================== */
 
     function transfer() {
-        fetch(`/api/transfer?fromUserId=${fromId.value}&toUserId=${toId.value}&amount=${amount.value}`, {
-            method: 'PUT'
-        }).then(res => res.text()).then(msg => {
-            alert(msg);
-            lastAction.innerText = "Transfer Done";
+
+        const from =
+            document.getElementById("fromId").value;
+
+        const to =
+            document.getElementById("toId").value;
+
+        const amount =
+            document.getElementById("amount").value;
+
+
+        fetch(
+            `/api/transfer?fromUserId=${from}&toUserId=${to}&amount=${amount}`,
+            {
+                method: "PUT"
+            }
+        )
+
+        .then(res => res.text())
+
+        .then(msg => {
+
+            alert("🔄 " + msg);
+
+        })
+
+        .catch(error => {
+
+            alert("❌ Transfer failed");
+
+            console.error(error);
+
         });
+
     }
 
+
+    /* =====================================================
+       TRANSACTIONS
+    ===================================================== */
+
     function getTransactions() {
-        fetch(`/api/transactions/${txnUserId.value}`)
+
+        const userId =
+            document.getElementById("txnUserId").value;
+
+
+        fetch(`/api/transactions/${userId}`)
+
             .then(res => res.json())
+
             .then(data => {
+
                 let rows = "";
+
+
                 data.forEach(t => {
-                    rows += `<tr>
+
+                    rows += `
+
+                    <tr>
+
                         <td>${t.id}</td>
-                        <td>${t.fromUserId || '-'}</td>
-                        <td>${t.toUserId || '-'}</td>
-                        <td>${t.amount}</td>
+
+                        <td>${t.fromUserId ?? "-"}</td>
+
+                        <td>${t.toUserId ?? "-"}</td>
+
+                        <td>₹${t.amount}</td>
+
                         <td>${t.type}</td>
-                    </tr>`;
+
+                    </tr>
+
+                    `;
+
                 });
-                txnTable.innerHTML = rows;
+
+
+                document.getElementById(
+                    "txnTable"
+                ).innerHTML = rows;
+
+            })
+
+            .catch(error => {
+
+                console.error(error);
+
             });
+
+    }
+
+
+    /* =====================================================
+       AI QUESTION
+    ===================================================== */
+
+    function sendQuestion() {
+
+        const input =
+            document.getElementById("question");
+
+        const question =
+            input.value.trim();
+
+
+        const userId =
+            document.getElementById("aiUserId").value;
+
+
+        if (!userId) {
+
+            alert("Please enter User ID first.");
+
+            return;
+
+        }
+
+
+        if (!question) {
+
+            return;
+
+        }
+
+
+        addMessage(
+            question,
+            "user"
+        );
+
+
+        input.value = "";
+
+
+        const typingId =
+            showTyping();
+
+
+        const url =
+            `/api/ai/chat?userId=${encodeURIComponent(userId)}&question=${encodeURIComponent(question)}`;
+
+
+        fetch(url)
+
+            .then(response => {
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        "AI request failed"
+                    );
+
+                }
+
+                return response.text();
+
+            })
+
+            .then(answer => {
+
+                removeTyping(typingId);
+
+                addMessage(
+                    formatAI(answer),
+                    "ai",
+                    true
+                );
+
+            })
+
+            .catch(error => {
+
+                removeTyping(typingId);
+
+                addMessage(
+                    "❌ Sorry, I couldn't connect to Wallet AI right now. Please make sure your Spring Boot server is running.",
+                    "ai"
+                );
+
+                console.error(error);
+
+            });
+
+    }
+
+
+    /* =====================================================
+       QUICK QUESTIONS
+    ===================================================== */
+
+    function quickQuestion(question) {
+
+        document.getElementById(
+            "question"
+        ).value = question;
+
+
+        sendQuestion();
+
+    }
+
+
+    /* =====================================================
+       ENTER KEY
+    ===================================================== */
+
+    function handleEnter(event) {
+
+        if (event.key === "Enter") {
+
+            sendQuestion();
+
+        }
+
+    }
+
+
+    /* =====================================================
+       ADD MESSAGE
+    ===================================================== */
+
+    function addMessage(
+        text,
+        type,
+        isHTML = false
+    ) {
+
+        const chat =
+            document.getElementById("chatBox");
+
+
+        const message =
+            document.createElement("div");
+
+
+        message.className =
+            "message " + type;
+
+
+        const icon =
+            type === "ai"
+                ? "🤖"
+                : "👤";
+
+
+        const bubble =
+            document.createElement("div");
+
+
+        bubble.className =
+            "bubble";
+
+
+        if (isHTML) {
+
+            bubble.innerHTML = text;
+
+        } else {
+
+            bubble.textContent = text;
+
+        }
+
+
+        if (type === "ai") {
+
+            message.innerHTML =
+                `<div class="message-icon">${icon}</div>`;
+
+            message.appendChild(bubble);
+
+        } else {
+
+            message.appendChild(bubble);
+
+        }
+
+
+        chat.appendChild(message);
+
+
+        chat.scrollTop =
+            chat.scrollHeight;
+
+    }
+
+
+    /* =====================================================
+       TYPING ANIMATION
+    ===================================================== */
+
+    function showTyping() {
+
+        const chat =
+            document.getElementById("chatBox");
+
+
+        const id =
+            "typing-" + Date.now();
+
+
+        const message =
+            document.createElement("div");
+
+
+        message.className =
+            "message ai";
+
+
+        message.id = id;
+
+
+        message.innerHTML = `
+
+            <div class="message-icon">
+                🤖
+            </div>
+
+            <div class="bubble">
+
+                <div class="typing">
+
+                    <span></span>
+                    <span></span>
+                    <span></span>
+
+                </div>
+
+            </div>
+
+        `;
+
+
+        chat.appendChild(message);
+
+
+        chat.scrollTop =
+            chat.scrollHeight;
+
+
+        return id;
+
+    }
+
+
+    /* =====================================================
+       REMOVE TYPING
+    ===================================================== */
+
+    function removeTyping(id) {
+
+        const element =
+            document.getElementById(id);
+
+
+        if (element) {
+
+            element.remove();
+
+        }
+
+    }
+
+
+    /* =====================================================
+       CLEAR CHAT
+    ===================================================== */
+
+    function clearChat() {
+
+        document.getElementById(
+            "chatBox"
+        ).innerHTML = `
+
+            <div class="message ai">
+
+                <div class="message-icon">
+                    🤖
+                </div>
+
+                <div class="bubble">
+
+                    <strong>Chat cleared ✨</strong>
+
+                    <br><br>
+
+                    I'm ready for your next financial question.
+
+                </div>
+
+            </div>
+
+        `;
+
+    }
+
+
+    /* =====================================================
+       FORMAT AI RESPONSE
+    ===================================================== */
+
+    function formatAI(text) {
+
+        let formatted =
+            text
+            .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+            .replace(/\n/g, "<br>");
+
+        return formatted;
+
+    }
+
+
+    /* =====================================================
+       LOAD BALANCE
+    ===================================================== */
+
+    function loadBalance() {
+
+        const userId =
+            document.getElementById("aiUserId").value;
+
+
+        if (!userId) {
+
+            alert("Enter User ID");
+
+            return;
+
+        }
+
+
+        fetch(`/api/user/${userId}`)
+
+            .then(res => {
+
+                if (!res.ok) {
+
+                    throw new Error();
+
+                }
+
+                return res.json();
+
+            })
+
+            .then(user => {
+
+                document.getElementById(
+                    "aiBalance"
+                ).innerText =
+                    "₹" +
+                    Number(user.balance).toLocaleString("en-IN");
+
+
+                addMessage(
+                    `Connected to <strong>${user.name}</strong>'s wallet. I can now analyse your transactions.`,
+                    "ai",
+                    true
+                );
+
+            })
+
+            .catch(error => {
+
+                alert(
+                    "❌ User not found or API unavailable."
+                );
+
+                console.error(error);
+
+            });
+
     }
 
 </script>
 
 </body>
+
 </html>
